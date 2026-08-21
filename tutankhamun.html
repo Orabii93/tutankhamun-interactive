@@ -69,7 +69,7 @@
         }
 
         .mask {
-            max-width: 400px;
+            max-width: 450px;
             height: auto;
             display: block;
             border-radius: 10px;
@@ -89,21 +89,21 @@
 
         .eye {
             position: absolute;
-            width: 45px;
-            height: 60px;
+            width: 50px;
+            height: 65px;
             background: rgba(0, 0, 0, 0.2);
             border-radius: 50%;
             overflow: hidden;
         }
 
         .left-eye {
-            top: 28%;
-            right: 32%;
+            top: 26%;
+            right: 31%;
         }
 
         .right-eye {
-            top: 28%;
-            right: 15%;
+            top: 26%;
+            right: 14%;
         }
 
         .eyelid {
@@ -112,25 +112,42 @@
             height: 50%;
             background: #D4AF37;
             border: 1px solid #8B7355;
-            transition: all 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
         }
 
         .eyelid.top {
             top: 0;
-            transform: translateY(-100%);
+            animation: blinkTop 4s infinite;
         }
 
         .eyelid.bottom {
             bottom: 0;
-            transform: translateY(100%);
+            animation: blinkBottom 4s infinite;
+        }
+
+        @keyframes blinkTop {
+            0% { transform: translateY(-100%); }
+            30% { transform: translateY(-100%); }
+            50% { transform: translateY(0); }
+            70% { transform: translateY(0); }
+            100% { transform: translateY(-100%); }
+        }
+
+        @keyframes blinkBottom {
+            0% { transform: translateY(100%); }
+            30% { transform: translateY(100%); }
+            50% { transform: translateY(0); }
+            70% { transform: translateY(0); }
+            100% { transform: translateY(100%); }
         }
 
         .eye.open .eyelid.top {
-            transform: translateY(0);
+            animation: none !important;
+            transform: translateY(0) !important;
         }
 
         .eye.open .eyelid.bottom {
-            transform: translateY(0);
+            animation: none !important;
+            transform: translateY(0) !important;
         }
 
         .speech-bubble {
@@ -146,11 +163,13 @@
             transition: all 0.5s ease;
             pointer-events: none;
             position: relative;
+            display: none;
         }
 
         .speech-bubble.show {
             opacity: 1;
             transform: scale(1);
+            display: block;
         }
 
         .speech-bubble::before {
@@ -183,6 +202,7 @@
             font-size: 14px;
             cursor: pointer;
             z-index: 100;
+            border: 2px solid #FFD700;
         }
 
         .upload-hint:hover {
@@ -242,6 +262,7 @@
         
         let isClicked = false;
         let hasImage = false;
+        let eyesOpen = false;
         const targetText = 'عاوز ايه مننا يعني';
         
         // Upload image functionality
@@ -258,6 +279,7 @@
                     hasImage = true;
                     uploadHint.textContent = '✓ تم التحميل';
                     uploadHint.style.background = 'rgba(76, 175, 80, 0.7)';
+                    uploadHint.style.borderColor = '#4CAF50';
                 };
                 reader.readAsDataURL(file);
             }
@@ -273,12 +295,10 @@
             if (!isClicked) {
                 isClicked = true;
                 
-                // Open left eye
+                // Keep eyes open
+                eyesOpen = true;
                 leftEye.classList.add('open');
-                // Open right eye with slight delay for natural effect
-                setTimeout(() => {
-                    rightEye.classList.add('open');
-                }, 100);
+                rightEye.classList.add('open');
                 
                 // Show speech bubble after eyes open
                 setTimeout(() => {
@@ -290,7 +310,11 @@
                 // Reset for next click
                 setTimeout(() => {
                     isClicked = false;
-                }, 3000);
+                    eyesOpen = false;
+                    leftEye.classList.remove('open');
+                    rightEye.classList.remove('open');
+                    speechBubble.classList.remove('show');
+                }, 4000);
             }
         });
         
