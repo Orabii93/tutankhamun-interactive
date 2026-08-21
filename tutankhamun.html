@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>توت عنخ آمون - Tutankhamun Interactive</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+            direction: rtl;
+        }
+
+        .background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #8B7355 0%, #D4AF37 50%, #8B7355 100%);
+            background-size: 400% 400%;
+            animation: egyptianBg 15s ease infinite;
+            z-index: -2;
+        }
+
+        .background::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                repeating-linear-gradient(90deg, transparent, transparent 40px, rgba(0,0,0,0.1) 40px, rgba(0,0,0,0.1) 80px),
+                repeating-linear-gradient(0deg, transparent, transparent 60px, rgba(0,0,0,0.05) 60px, rgba(0,0,0,0.05) 120px);
+            z-index: -1;
+        }
+
+        @keyframes egyptianBg {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            gap: 40px;
+        }
+
+        .mask-wrapper {
+            position: relative;
+            cursor: pointer;
+            filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.5));
+            transition: transform 0.3s ease;
+        }
+
+        .mask-wrapper:hover {
+            transform: scale(1.05);
+        }
+
+        .mask {
+            max-width: 400px;
+            height: auto;
+            display: block;
+            border-radius: 10px;
+        }
+
+        .eyes-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            pointer-events: none;
+        }
+
+        .eye {
+            position: absolute;
+            width: 45px;
+            height: 60px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 50%;
+            overflow: hidden;
+        }
+
+        .left-eye {
+            top: 28%;
+            right: 32%;
+        }
+
+        .right-eye {
+            top: 28%;
+            right: 15%;
+        }
+
+        .eyelid {
+            position: absolute;
+            width: 100%;
+            height: 50%;
+            background: #D4AF37;
+            border: 1px solid #8B7355;
+            transition: all 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .eyelid.top {
+            top: 0;
+            transform: translateY(-100%);
+        }
+
+        .eyelid.bottom {
+            bottom: 0;
+            transform: translateY(100%);
+        }
+
+        .eye.open .eyelid.top {
+            transform: translateY(0);
+        }
+
+        .eye.open .eyelid.bottom {
+            transform: translateY(0);
+        }
+
+        .speech-bubble {
+            background: linear-gradient(135deg, #D4AF37, #FFD700);
+            border: 3px solid #8B7355;
+            border-radius: 20px;
+            padding: 30px 40px;
+            max-width: 500px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 0.5s ease;
+            pointer-events: none;
+            position: relative;
+        }
+
+        .speech-bubble.show {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .speech-bubble::before {
+            content: '';
+            position: absolute;
+            bottom: -20px;
+            right: 30px;
+            width: 0;
+            height: 0;
+            border-left: 20px solid transparent;
+            border-top: 20px solid #D4AF37;
+        }
+
+        #speechText {
+            font-size: 28px;
+            color: #333;
+            font-weight: bold;
+            font-family: 'Traditional Arabic', 'Simplified Arabic', serif;
+            line-height: 1.6;
+        }
+
+        .upload-hint {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            color: #FFD700;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-size: 14px;
+            cursor: pointer;
+            z-index: 100;
+        }
+
+        .upload-hint:hover {
+            background: rgba(0, 0, 0, 0.9);
+        }
+
+        @media (max-width: 768px) {
+            .mask {
+                max-width: 300px;
+            }
+
+            #speechText {
+                font-size: 20px;
+            }
+
+            .speech-bubble {
+                max-width: 90vw;
+                padding: 20px 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="background"></div>
+    <div class="upload-hint" id="uploadHint">📁 اختر صورة القناع</div>
+    <input type="file" id="imageInput" accept="image/*" style="display: none;">
+    
+    <div class="container">
+        <div class="mask-wrapper" id="maskWrapper">
+            <img id="mask" src="" alt="Tutankhamun Mask" class="mask">
+            <div class="eyes-overlay">
+                <div class="eye left-eye">
+                    <div class="eyelid top"></div>
+                    <div class="eyelid bottom"></div>
+                </div>
+                <div class="eye right-eye">
+                    <div class="eyelid top"></div>
+                    <div class="eyelid bottom"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="speech-bubble" id="speechBubble">
+            <p id="speechText"></p>
+        </div>
+    </div>
+
+    <script>
+        const maskWrapper = document.getElementById('maskWrapper');
+        const leftEye = document.querySelector('.left-eye');
+        const rightEye = document.querySelector('.right-eye');
+        const speechBubble = document.getElementById('speechBubble');
+        const speechText = document.getElementById('speechText');
+        const maskImage = document.getElementById('mask');
+        const imageInput = document.getElementById('imageInput');
+        const uploadHint = document.getElementById('uploadHint');
+        
+        let isClicked = false;
+        let hasImage = false;
+        const targetText = 'عاوز ايه مننا يعني';
+        
+        // Upload image functionality
+        uploadHint.addEventListener('click', () => {
+            imageInput.click();
+        });
+        
+        imageInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    maskImage.src = event.target.result;
+                    hasImage = true;
+                    uploadHint.textContent = '✓ تم التحميل';
+                    uploadHint.style.background = 'rgba(76, 175, 80, 0.7)';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+        
+        maskWrapper.addEventListener('click', () => {
+            if (!hasImage) {
+                alert('الرجاء اختيار صورة القناع أولا');
+                imageInput.click();
+                return;
+            }
+            
+            if (!isClicked) {
+                isClicked = true;
+                
+                // Open left eye
+                leftEye.classList.add('open');
+                // Open right eye with slight delay for natural effect
+                setTimeout(() => {
+                    rightEye.classList.add('open');
+                }, 100);
+                
+                // Show speech bubble after eyes open
+                setTimeout(() => {
+                    speechText.textContent = '';
+                    speechBubble.classList.add('show');
+                    typeText(targetText);
+                }, 900);
+                
+                // Reset for next click
+                setTimeout(() => {
+                    isClicked = false;
+                }, 3000);
+            }
+        });
+        
+        // Typewriter effect
+        function typeText(text) {
+            let index = 0;
+            function type() {
+                if (index < text.length) {
+                    speechText.textContent += text.charAt(index);
+                    index++;
+                    setTimeout(type, 80);
+                }
+            }
+            type();
+        }
+    </script>
+</body>
+</html>
